@@ -47,9 +47,28 @@ dialog{border:0;background:#151315;padding:0;width:100vw;height:100dvh;max-width
 .studyHot{position:absolute;z-index:4;border:0;margin:0;padding:0;background:transparent;border-radius:2px}.studyHot:hover,.studyHot:focus-visible{outline:2px dashed #d99a53;outline-offset:-3px}#statsDialog{inset:0;margin:auto;width:min(90vw,450px);height:max-content;padding:22px;background:#f4e8d0;color:#2f2634;border:1px solid #ad845e;border-radius:3px;max-height:90dvh;overflow:auto}#statsDialog::backdrop{background:#191521ce}#statsDialog header{padding:0 0 12px;border:0}#statsDialog h2{margin:0;font:700 24px "Songti SC",serif}#statsDialog button{color:#3a2739;border-color:#7e5b53}#statsFigure{display:block;font:italic bold 64px Georgia,serif;color:#8e3549}#statsDialog p{margin:12px 0;line-height:1.6}#statsLine1{border-top:1px solid #af9475;padding-top:12px}#statsLine2{font-size:13px;color:#564c54}#studioPicker .posterShelf{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:520px){#studioPicker .posterShelf{grid-template-columns:repeat(3,minmax(0,1fr))}}
 main{background:radial-gradient(ellipse at 48% 43%,#51434a,#241d22 75%)}main>header,main>nav{background:#211a1ded;border-color:#a58d6538}main>header{padding-block:12px}main>header h1{font-weight:650;color:#f6e8ca}main>header h1 small{color:#d7c2a0}
 main>header button,main>nav button{border-radius:20px}#stage{position:relative;isolation:isolate}#book{filter:drop-shadow(0 9px 12px #0b090a70)}.leaf+.leaf:after{content:"";position:absolute;inset:0 auto 0 0;width:2.5%;background:linear-gradient(90deg,#25151f29,transparent);pointer-events:none;z-index:2}.readingTip{font-size:12px;color:#cebcad}
-.turnLayer{position:absolute;inset:0;z-index:6;pointer-events:none;perspective:1750px;perspective-origin:50% 50%;overflow:hidden}.turnLayer img{position:absolute;display:block;object-fit:fill}.flap{position:absolute;transform-style:preserve-3d;will-change:transform}.flap img{backface-visibility:hidden;-webkit-backface-visibility:hidden}.flap .verso{transform:rotateY(180deg)}.flap:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#100a13,transparent 75%);opacity:var(--shade,0)}
+#stage{overscroll-behavior:contain;user-select:none;-webkit-user-select:none}
+@media(hover:hover) and (pointer:fine){#stage .magnify{cursor:grab}}
+#stage.is-dragging,#stage.is-dragging *{cursor:grabbing!important}
+.turnLayer{position:absolute;inset:0;z-index:6;pointer-events:none;perspective:1800px;perspective-origin:50% 50%;overflow:hidden}
+.turnDesk{position:absolute;left:0;top:50%;width:0;height:0;transform-origin:0 0;transform-style:preserve-3d}
+.turnLayer img{position:absolute;display:block;width:100%;height:100%;max-width:none;object-fit:fill;user-select:none;-webkit-user-drag:none}
+.paperFace{position:absolute;background:#e9dfd1;box-shadow:0 4px 14px #100d0e38;overflow:hidden}
+.turnLayer .flap{position:absolute;transform-style:preserve-3d;will-change:transform}
+.turnLayer .flap .paperFace{inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.turnLayer .flap .verso{transform:rotateY(180deg)}
+.turnLayer .flap .paperFace:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--shade,0);background:linear-gradient(var(--shade-direction,90deg),#23172399,transparent 42%,#f4edd83d 76%,#25162256)}
+.turnLayer.reverse{--shade-direction:270deg}
+
 #notesDialog{inset:0;margin:auto;width:min(91vw,480px);height:max-content;max-height:81dvh;background:#f5eddf;color:#37282c;padding:18px 22px;border-radius:6px;overflow:auto}#notesDialog::backdrop{background:#130c17bc}#notesDialog header{padding:0 0 10px}#notesDialog h2,#notesDialog h3{font-family:"Songti SC",Georgia,serif;margin:0}#noteSheets small{display:block;margin:18px 0 5px;color:#755850}#noteSheets p{font-size:16px;line-height:1.75;margin:8px 0}
 @media(max-width:650px){main>header h1{font-size:20px}main>header{padding:9px 10px}.tools{gap:3px}.tools button{font-size:12px;padding:5px 7px}.readingTip{display:none}#stage{padding:5px 2px}.effects{justify-content:flex-end}main>nav{padding-bottom:max(8px,env(safe-area-inset-bottom))}}
+#signatureDialog{margin:auto;width:fit-content;max-width:98vw;height:auto;max-height:98dvh;overflow:auto;background:#272127;color:#f7efe2;border-radius:5px;padding:10px 12px 12px}
+#signatureDialog::backdrop{background:#140e12d9}
+#signatureDialog header{padding:0 0 8px;border:0}
+#signatureDialog h2{font:500 17px/1.3 "Songti SC",Georgia,serif;margin:0}
+.signaturePair{display:flex;width:min(93vw,calc((98dvh - 76px)*420/297),1200px)}
+.signaturePair button{border:0;padding:0;border-radius:0;width:50%;cursor:zoom-in}
+.signaturePair img{display:block;width:100%;height:auto}
 </style>
 </head>
 <body>
@@ -59,10 +78,14 @@ main>header button,main>nav button{border-radius:20px}#stage{position:relative;i
 </div></header>
 <div id="stage"><div id="book" aria-label="画册实页"></div></div>
 <nav aria-label="翻阅控制"><div class="move"><button id="prev" type="button" aria-label="上一页">‹</button><span class="where" id="where" aria-live="polite"></span><button id="next" type="button" aria-label="下一页">›</button></div>
-<div class="effects"><button type="button" id="studioHub" hidden>玩法与数据</button><button type="button" id="foldBtn" hidden>风琴海报</button><span id="featureStatus" aria-live="polite" hidden></span><button id="listen" type="button" hidden>听这一杆</button><button id="vellum" type="button" hidden>覆上隔页</button><button id="shift" type="button" hidden>右移 1 mm</button><button id="cardSide" type="button" hidden>翻到背面</button></div><span class="readingTip">左右翻页 · 点页放大</span></nav>
+<div class="effects"><button type="button" id="studioHub" hidden>玩法与数据</button><button type="button" id="signatureOpen" hidden>签藏对页</button><button type="button" id="foldBtn" hidden>风琴海报</button><span id="featureStatus" aria-live="polite" hidden></span><button id="listen" type="button" hidden>听这一杆</button><button id="vellum" type="button" hidden>覆上隔页</button><button id="shift" type="button" hidden>右移 1 mm</button><button id="cardSide" type="button" hidden>翻到背面</button></div><span class="readingTip">拖动或滚轮翻页 · 点页放大</span></nav>
 </main>
 <dialog id="statsDialog" aria-labelledby="statsTitle"><header><h2 id="statsTitle"></h2><button id="statsClose" type="button">合上</button></header><strong id="statsFigure"></strong><p id="statsCopy"></p><p id="statsLine1"></p><p id="statsLine2"></p></dialog>
 <dialog id="studioPicker" aria-labelledby="studioTitle"><header><h2 id="studioTitle">动手翻</h2><button id="studioClose" type="button">合上</button></header><div class="posterShelf"></div></dialog>
+<dialog id="signatureDialog" aria-labelledby="signatureTitle">
+  <header><h2 id="signatureTitle">签藏对页</h2><button id="signatureClose" type="button">返回画册</button></header>
+  <div class="signaturePair"><button type="button" aria-label="放大题签页"><img alt="题签页与捧杯照片" width="210" height="297"></button><button type="button" aria-label="放大摄影扉页"><img alt="赵心童摄影扉页" width="210" height="297"></button></div>
+</dialog>
 <dialog id="notesDialog" aria-labelledby="noteHeading"><header><h2 id="noteHeading">页边笺</h2><button id="noteClose">合上</button></header><div id="noteSheets"></div></dialog><dialog id="zoom"><button id="closeDetail" type="button">收起大图</button><div id="zoomArea"><img id="detail" width="1470" height="2079" alt=""><canvas id="filmDetail" width="2100" height="2970" role="img" aria-label="决赛比分与硫酸纸隔页叠合效果" hidden></canvas></div>
 <div id="filmControls" hidden><label for="filmSlider">隔页位移</label><input id="filmSlider" type="range" min="0" max="10" step="1" value="0"><output id="filmValue" for="filmSlider">0.0 mm</output></div></dialog>
 <dialog id="flip" aria-labelledby="flipTitle">
@@ -75,7 +98,7 @@ main>header button,main>nav button{border-radius:20px}#stage{position:relative;i
 <canvas id="foldCanvas" width="1040" height="940" role="img" aria-label="从当前角度观看风琴折海报"></canvas>
 <div class="foldMoves"><button id="foldLeft" type="button">左侧</button><input id="foldAngle" type="range" min="-45" max="45" step="1" value="0" aria-label="绕海报的观看角度"><button id="foldRight" type="button">右侧</button></div>
 <output id="foldSide" for="foldAngle"></output><p>把 A3 印张每隔 15 毫米交替山折、谷折。纸面撑到直角，站在正前方，向左右各走一步。</p></dialog>
-<script id="albumData" type="application/json">{"scout":[{"label":"远台准度","en":"LONG POTTING","rating":5,"figure":"3 次","event":"2021 英锦赛决赛 · 对布雷切尔","first":"布雷切尔记得，自己开完球，三次被他直接打进红球。","second":"第九局那颗远台红球，带出一杆 87 分。","url":"https://www.wst.tv/news/2021/december/05/sensation-zhao-is-uk-champion/"},{"label":"走位","en":"CUE-BALL CONTROL","rating":4,"figure":"67 分","event":"2025 世锦赛决赛 · 对威廉姆斯","first":"倒数第二颗红球落袋，白球碰顶袋袋角弹回来，","second":"刚好有角度打黑球。这一杆，他拿了 67 分。","url":"https://www.wst.tv/news/2025/may/04/the-final--frame-by-frame/"},{"label":"围球","en":"BREAK BUILDING","rating":5,"figure":"5 杆破百","event":"2026 世界大奖赛决赛 · 对张安达","first":"香港决赛，他五次单杆破百。最后三局依次是","second":"134、65、131 分，张安达再也没拿下一局。","url":"https://www.wst.tv/news/2026/february/08/zhao-makes-five-centuries-to-win-hong-kong-final-/"},{"label":"防守","en":"SAFETY PLAY","rating":3,"figure":"第 14 局","event":"2021 英锦赛决赛 · 对布雷切尔","first":"先打进远台红球，下一杆却把白球藏到黄球后面。","second":"红球还在台上，轮到对手先想怎么解。","url":"https://www.tntsports.co.uk/snooker/uk-championship/2021-2022/uk-championship-snooker-2021-zhao-xintong-rides-his-luck-to-open-up-lead-over-luca-brecel-in-final_sto8659772/story.shtml"},{"label":"出杆节奏","en":"SHOT RHYTHM","rating":5,"figure":"17.5 秒","event":"2025 世锦赛资格赛 · 对张家玮","first":"这场球平均每杆用时 17.5 秒。领结上别着小火焰猴，","second":"最后一局打了 141 分，比分定在 10∶3。","url":"https://www.wst.tv/news/2025/april/08/halo-world-championship-qualifying---day-two-updates/"},{"label":"抗压","en":"UNDER PRESSURE","rating":4,"figure":"1–4 → 5–4","event":"2026 世界大奖赛十六强 · 对塞尔比","first":"对手先到赛点，他连追四局。决胜局打到 45 分时","second":"薄黑球失手；等到塞尔比红球打丢，他重新上手收局。","url":"https://www.wst.tv/news/2026/february/05/world-grand-prix-day-three---evening-session-round-up/"}],"finalStats":{"frames":[{"n":1,"z":141,"m":0,"won":true,"total":[1,0],"session":1,"breaks":[51,77]},{"n":2,"z":100,"m":38,"won":true,"total":[2,0],"session":1,"breaks":[100]},{"n":3,"z":47,"m":44,"won":true,"total":[3,0],"session":1,"breaks":[]},{"n":4,"z":28,"m":66,"won":false,"total":[3,1],"session":1,"breaks":[]},{"n":5,"z":77,"m":49,"won":true,"total":[4,1],"session":1,"breaks":[57]},{"n":6,"z":71,"m":61,"won":true,"total":[5,1],"session":1,"breaks":[]},{"n":7,"z":119,"m":0,"won":true,"total":[6,1],"session":1,"breaks":[104]},{"n":8,"z":95,"m":0,"won":true,"total":[7,1],"session":1,"breaks":[83]},{"n":9,"z":0,"m":86,"won":false,"total":[7,2],"session":2,"breaks":[]},{"n":10,"z":8,"m":65,"won":false,"total":[7,3],"session":2,"breaks":[]},{"n":11,"z":85,"m":9,"won":true,"total":[8,3],"session":2,"breaks":[71]},{"n":12,"z":74,"m":0,"won":true,"total":[9,3],"session":2,"breaks":[56]},{"n":13,"z":14,"m":62,"won":false,"total":[9,4],"session":2,"breaks":[]},{"n":14,"z":0,"m":72,"won":false,"total":[9,5],"session":2,"breaks":[]},{"n":15,"z":96,"m":23,"won":true,"total":[10,5],"session":2,"breaks":[96]},{"n":16,"z":71,"m":63,"won":true,"total":[11,5],"session":2,"breaks":[71]},{"n":17,"z":43,"m":71,"won":false,"total":[11,6],"session":2,"breaks":[]},{"n":18,"z":76,"m":5,"won":true,"total":[12,6],"session":3,"breaks":[]},{"n":19,"z":18,"m":66,"won":false,"total":[12,7],"session":3,"breaks":[]},{"n":20,"z":65,"m":7,"won":true,"total":[13,7],"session":3,"breaks":[58]},{"n":21,"z":85,"m":45,"won":true,"total":[14,7],"session":3,"breaks":[]},{"n":22,"z":104,"m":1,"won":true,"total":[15,7],"session":3,"breaks":[52]},{"n":23,"z":14,"m":84,"won":false,"total":[15,8],"session":3,"breaks":[]},{"n":24,"z":79,"m":26,"won":true,"total":[16,8],"session":3,"breaks":[67]},{"n":25,"z":63,"m":36,"won":true,"total":[17,8],"session":3,"breaks":[]},{"n":26,"z":30,"m":101,"won":false,"total":[17,9],"session":4,"breaks":[]},{"n":27,"z":1,"m":62,"won":false,"total":[17,10],"session":4,"breaks":[]},{"n":28,"z":6,"m":96,"won":false,"total":[17,11],"session":4,"breaks":[]},{"n":29,"z":0,"m":73,"won":false,"total":[17,12],"session":4,"breaks":[]},{"n":30,"z":110,"m":8,"won":true,"total":[18,12],"session":4,"breaks":[87]}],"metrics":[{"label":"开场抢局","definition":"四个阶段的首局，赵心童赢了几局？","sample":[1,9,18,26],"hit":[1,18],"pct":50},{"label":"乘胜追击","definition":"同一阶段内，赢下一局后，再赢下一局的比例。","sample":[2,3,4,6,7,8,12,13,16,17,19,21,22,23,25],"hit":[2,3,6,7,8,12,16,21,22,25],"pct":67},{"label":"失局反弹","definition":"同一阶段内，输掉一局后，下一局扳回的比例。","sample":[5,10,11,14,15,20,24,27,28,29,30],"hit":[5,11,15,20,24,30],"pct":55},{"label":"咬住薄局","definition":"终局分差不超过 10 分的局中，他的胜率。","sample":[3,6,16],"hit":[3,6,16],"pct":100},{"label":"单杆火力","definition":"他赢下的局中，打出过单杆 50+ 的比例。","sample":[1,2,3,5,6,7,8,11,12,15,16,18,20,21,22,24,25,30],"hit":[1,2,5,7,8,11,12,15,16,20,22,24,30],"pct":72},{"label":"零封对手","definition":"他赢下的局中，对手整局得 0 分的比例。","sample":[1,2,3,5,6,7,8,11,12,15,16,18,20,21,22,24,25,30],"hit":[1,7,8,12],"pct":22}],"sources":["https://www.wst.tv/news/2025/may/04/the-final--frame-by-frame/","https://www.snooker.org/res/index.asp?event=1942"]},"gamePlates":{"14":"media/album-gamePlates-14-9b018f342e.jpg","20":"media/album-gamePlates-20-b25edf4b38.jpg","29":"media/album-gamePlates-29-f74cc590f0.jpg"},"fold":"media/album-fold-622fc2ae82.webp","pages":["media/album-pages-1-2e8b718e96.webp","media/album-pages-2-c1585e6455.webp","media/album-pages-3-f30b90089c.webp","media/album-pages-4-c5544282f7.webp","media/album-pages-5-309f731cfb.webp","media/album-pages-6-9a86660e02.webp","media/album-pages-7-ee88c3c7eb.webp","media/album-pages-8-016b462afc.webp","media/album-pages-9-f467106100.webp","media/album-pages-10-b577a84d96.webp","media/album-pages-11-de89e4de8b.webp","media/album-pages-12-d00ada3d85.webp","media/album-pages-13-3773ef42b8.webp","media/album-pages-14-71c913ad65.webp","media/album-pages-15-c17926cbea.webp","media/album-pages-16-db47da8087.webp","media/album-pages-17-fa2423a8e1.webp","media/album-pages-18-df6a31b724.webp","media/album-pages-19-00e5415af4.webp","media/album-pages-20-fc47b84fad.webp","media/album-pages-21-ec7f3b6044.webp","media/album-pages-22-64b2297492.webp","media/album-pages-23-20f11a1c00.webp","media/album-pages-24-629ab91441.webp","media/album-pages-25-4ac7504b28.webp","media/album-pages-26-8681b64941.webp","media/album-pages-27-e8f1faa154.webp","media/album-pages-28-a2dfda83ee.webp","media/album-pages-29-3c403db9b7.webp","media/album-pages-30-b89d138d05.webp","media/album-pages-31-3b7fc4d67a.webp","media/album-pages-32-3e025c1217.webp","media/album-pages-33-f67dd8bbc0.webp","media/album-pages-34-ea7d0f128d.webp","media/album-pages-35-864d21505d.webp","media/album-pages-36-d07a5973ae.webp","media/album-pages-37-0250f55ddd.webp","media/album-pages-38-65adb89d6e.webp","media/album-pages-39-68c92f8ee4.webp","media/album-pages-40-10fe7b1086.webp","media/album-pages-41-2961fae201.webp","media/album-pages-42-547f356725.webp","media/album-pages-43-ba7ffb37c8.webp","media/album-pages-44-6925c5c92d.webp","media/album-pages-45-62373c175d.webp","media/album-pages-46-922e0b310b.webp","media/album-pages-47-0af85784d5.webp","media/album-pages-48-086bc4f6c9.webp","media/album-pages-49-c1e5853fbd.webp","media/album-pages-50-1e748d40a0.webp","media/album-pages-51-40ad92308c.webp","media/album-pages-52-3148a11da1.webp","media/album-pages-53-41a77eff8e.webp","media/album-pages-54-6192d98daf.webp","media/album-pages-55-1d08fd32af.webp","media/album-pages-56-991719969b.webp","media/album-pages-57-b362988a75.webp","media/album-pages-58-0e9330a4ce.webp","media/album-pages-59-2205bc038f.webp","media/album-pages-60-6dd3da71fe.webp","media/album-pages-61-ac74e24978.webp","media/album-pages-62-18fe56e528.webp","media/album-pages-63-635ed3d712.webp","media/album-pages-64-603fc69293.webp"],"labels":["封面","私人藏书","在他出杆之前","目录","人物档案","第一杆就进了","第一杆就进了","新秀赛季","新秀赛季","约克与柏林","约克与柏林","布雷切尔眼里的他","布雷切尔眼里的他","小旋风的出杆","小旋风的出杆","偶像来捡球","偶像来捡球","停下来的日子","停下来的日子","再打一遍资格赛","再打一遍资格赛","一座奖杯，一整季","一座奖杯，一整季","四月的参赛名单","四月的参赛名单","走进克鲁斯堡","走进克鲁斯堡","翻完这八局","翻完这八局","世界冠军","世界冠军","两种镜头","两种镜头","五点四十五分，到家","五点四十五分，到家","花环与银杯","花环与银杯","这一年，谁选了他","这一年，谁选了他","赵公子","赵公子","赵公子","赵公子","散步的时间","散步的时间","把眼睛放低","把眼睛放低","两城，八周","两城，八周","借一次库边","借一次库边","桌子底下见","桌子底下见","小旋风球员卡","小旋风球员卡","三十局放映机","三十局放映机","说罗尼一个缺点？","说罗尼一个缺点？","冠军点歌单","冠军点歌单","写给下一杆","藏书证","封底"],"links":{"2":[{"to":14,"box":[25.71429,25.92593,17.61905,5.38721]},{"to":20,"box":[51.90476,25.92593,17.61905,5.38721]},{"to":29,"box":[75.71429,25.92593,17.61905,5.38721]},{"to":44,"box":[51.42857,83.26599,17.61905,3.26599]}],"4":[{"to":5,"box":[6.81195,14.97,39.85979,4.03817]},{"to":34,"box":[51.59635,14.97,39.85979,4.03817]},{"to":6,"box":[6.81195,18.97869,39.85979,4.03817]},{"to":36,"box":[51.59635,18.97869,39.85979,4.03817]},{"to":8,"box":[6.81195,23.07647,39.85979,4.03817]},{"to":38,"box":[51.59635,23.07647,39.85979,4.03817]},{"to":10,"box":[6.81195,27.08517,39.85979,4.03817]},{"to":40,"box":[51.59635,27.08517,39.85979,4.03817]},{"to":12,"box":[6.81195,31.09386,39.85979,4.03817]},{"to":44,"box":[51.59635,31.09386,39.85979,4.03817]},{"to":14,"box":[6.81195,35.19164,39.85979,4.03817]},{"to":46,"box":[51.59635,35.19164,39.85979,4.03817]},{"to":16,"box":[6.81195,39.20033,39.85979,4.03817]},{"to":48,"box":[51.59635,39.20033,39.85979,4.03817]},{"to":18,"box":[6.81195,43.20902,39.85979,4.03817]},{"to":50,"box":[51.59635,43.20902,39.85979,4.03817]},{"to":20,"box":[6.81195,47.3068,39.85979,4.03817]},{"to":52,"box":[51.59635,47.3068,39.85979,4.03817]},{"to":22,"box":[6.81195,51.3155,39.85979,4.03817]},{"to":54,"box":[51.59635,51.3155,39.85979,4.03817]},{"to":24,"box":[6.81195,55.41327,39.85979,4.03817]},{"to":56,"box":[51.59635,55.41327,39.85979,4.03817]},{"to":26,"box":[6.81195,59.42197,39.85979,4.03817]},{"to":58,"box":[51.59635,59.42197,39.85979,4.03817]},{"to":28,"box":[6.81195,63.43066,39.85979,4.03817]},{"to":60,"box":[51.59635,63.43066,39.85979,4.03817]},{"to":30,"box":[6.81195,67.52844,39.85979,4.03817]},{"to":62,"box":[51.59635,67.52844,39.85979,4.03817]},{"to":32,"box":[6.81195,71.53713,39.85979,4.03817]}],"12":[{"to":29,"box":[4.28571,4.0404,29.52381,3.0303]}],"14":[{"to":48,"box":[3.80952,93.60269,41.42857,4.7138]}],"16":[{"to":28,"box":[59.7619,78.55219,22.61905,13.0303]}],"28":[{"to":16,"box":[52.85714,56.22896,23.80952,4.7138]}],"29":[{"to":31,"box":[4.28571,91.91919,50.95238,5.05051]}],"31":[{"to":49,"box":[7.61905,24.91582,38.09524,3.0303]}],"34":[{"to":62,"box":[44.7619,83.83838,28.57143,4.7138]}],"44":[{"to":52,"box":[3.80952,42.08754,25.71429,4.7138]}],"49":[{"to":50,"box":[5.2381,94.27609,38.09524,4.3771]}],"50":[{"to":12,"box":[5.71429,91.91919,50.0,5.05051]}],"51":[{"to":29,"box":[46.66667,89.89899,44.7619,4.7138]}],"55":[{"to":56,"box":[55.71429,94.27609,38.09524,3.7037]}],"57":[{"to":54,"box":[5.71429,91.91919,80.95238,5.72391]}],"62":[{"to":34,"box":[10.0,45.6229,21.90476,3.7037]}]},"cards":["media/album-cards-1-150817595d.webp","media/album-cards-2-fcef46c985.webp"],"overlays":{"5":"media/album-overlays-5-e4e112a0f1.webp","30":"media/album-overlays-30-1b3ba16934.webp","30b":"media/album-overlays-30b-4f2263b00e.webp"},"film":{"paper":"media/album-film-paper-071b6cd473.webp","ink":"media/album-film-ink-8353449fff.webp"},"edges":["media/album-edges-1-8851e0ebc2.webp","media/album-edges-2-a87b014b54.webp","media/album-edges-3-ba0c706e4e.webp","media/album-edges-4-b4039c426d.webp","media/album-edges-5-52aea5ec0f.webp","media/album-edges-6-b2f69717f7.webp","media/album-edges-7-9515dfc36e.webp","media/album-edges-8-7fbbf74bea.webp","media/album-edges-9-d67b2490a0.webp","media/album-edges-10-1dfe5b64c7.webp","media/album-edges-11-9478887819.webp","media/album-edges-12-1195df386e.webp","media/album-edges-13-40d31539a7.webp","media/album-edges-14-ab1c801dbd.webp","media/album-edges-15-954d16315c.webp","media/album-edges-16-aa7e33e22a.webp","media/album-edges-17-7859c7e291.webp","media/album-edges-18-4047e3fdbe.webp","media/album-edges-19-1d25f462f9.webp","media/album-edges-20-30f282a086.webp","media/album-edges-21-bf676e074b.webp","media/album-edges-22-5a491248b4.webp","media/album-edges-23-e2a74c6072.webp"],"sound":"media/album-sound-4b3df5061e.wav","screenPages":["media/paper-1-61cd7466b0.webp","media/paper-2-2162b690d8.webp","media/paper-3-2fc35b42b6.webp","media/paper-4-172a5e8ed2.webp","media/paper-5-a1b4c50c2c.webp","media/paper-6-f1a12b308b.webp","media/paper-7-64b2a24caa.webp","media/paper-8-9c99ce91b5.webp","media/paper-9-8b2b329406.webp","media/paper-10-4450c56117.webp","media/paper-11-43cfeec698.webp","media/paper-12-87d32eacc0.webp","media/paper-13-66a5f0ef28.webp","media/paper-14-156168af3f.webp","media/paper-15-cec62ad3f1.webp","media/paper-16-bda5dabfa6.webp","media/paper-17-7a2ec5b6f7.webp","media/paper-18-d16fdccc7c.webp","media/paper-19-0ea5602619.webp","media/paper-20-72c741a073.webp","media/paper-21-fd5bcac91f.webp","media/paper-22-12b88d0ec9.webp","media/paper-23-152e524a58.webp","media/paper-24-349ab10a4b.webp","media/paper-25-9569768485.webp","media/paper-26-77e1fd7e0d.webp","media/paper-27-133ac6944e.webp","media/paper-28-08f5d65dfe.webp","media/paper-29-46cd67dee6.webp","media/paper-30-47cac73f44.webp","media/paper-31-7841a7d00a.webp","media/paper-32-6d73c44a83.webp","media/paper-33-23d1a415d1.webp","media/paper-34-aec4a8cf20.webp","media/paper-35-97399c5f44.webp","media/paper-36-cdd2f5483e.webp","media/paper-37-af51770427.webp","media/paper-38-75d96be2f0.webp","media/paper-39-85b9f024a6.webp","media/paper-40-664043694c.webp","media/paper-41-c5cc20a14e.webp","media/paper-42-fd5a68e4f8.webp","media/paper-43-db88ead337.webp","media/paper-44-3d2b26cc5b.webp","media/paper-45-de5ebf2263.webp","media/paper-46-71567110ff.webp","media/paper-47-e4a6498fa8.webp","media/paper-48-3d040a177d.webp","media/paper-49-1275e7356f.webp","media/paper-50-830115903a.webp","media/paper-51-fc87ca0012.webp","media/paper-52-429d76ec74.webp","media/paper-53-538b30cd14.webp","media/paper-54-17d15e8cec.webp","media/paper-55-4a69ec0b8a.webp","media/paper-56-72a11b3c1e.webp","media/paper-57-3b2529d178.webp","media/paper-58-52b3425eac.webp","media/paper-59-c1dc744b98.webp","media/paper-60-6678599eda.webp","media/paper-61-db05522da2.webp","media/paper-62-fed351fc95.webp","media/paper-63-0529f794ac.webp","media/paper-64-ec945a265f.webp"],"marginNotes":[["深圳至谢菲尔德","封面上的两座城市，一座是小赵第一次拿起球杆的地方，一座是他后来举起世锦赛奖杯的地方。"],["藏书票","名字留在书的最前面。旁边那张擦巧粉的照片，拍的是两杆球之间的一小段安静。"],["白球还在走","红球进袋时，试着再看一秒白球。它最后停在哪里，决定了赵心童下一次会往哪边走。"],["翻到哪一杆","想先看他怎么打球，可以从第十二页的约克远台开始；想先认识他，可以去第四十四页找拉菲。"],["左手","同一个人在球场上被叫作小旋风，在球迷口中又成了赵公子。把他的左手和这两个名字一起记住。"],["八岁","在深圳松岗，父亲带他去了朋友的俱乐部。很多年后提起开头，他记得的还是第一次把球打进袋里的那两下。"],["6–1","十六岁的外卡球员遇上六届世界冠军史蒂夫·戴维斯。七局打完，六局归赵心童。"],["菲尔特","少年照片里的练球服换成了白衬衫、黑领结。站直的这一张，和下一页俯身击球的那一张，拍于同一届赛事。"],["白袖口","在保罗·亨特经典赛的照片里，顺着他的袖口往下看，布料离台呢只剩一点距离。"],["2021.12.05","英锦赛决赛结束，金纸落下来。把这一刻和下一页柏林的水晶奖杯放在一起，中间只隔八周。"],["9–0","德国大师赛决赛，颜丙涛坐在另一侧。赵心童连赢九局，打完了，两人到球台边拥抱。"],["单杆 87","约克晚场开打时是五比三。第九局，那颗远台红球给他打开了一杆八十七分的入口。"],["三次","布雷切尔记得，有三次自己才开完球，对手就打进红球。他只好又坐回去，看着分数往上走。"],["17.5 秒","世锦赛资格赛对张家玮，小赵平均每杆用时十七秒半。打开原页，启动表盘，凭感觉叫停。"],["手架","右手的拇指贴住食指，球杆在那道槽里往复。真正把它送出去的，是画面另一端的左手。"],["一堂练习课","罗尼从伦敦开车到谢菲尔德，陪他练完，还帮他捡球。两个人也会在喝下午茶时，把没打好的几杆重新说一遍。"],["黄球后面","约克决赛第十四局，他让黄球挡住对手通往目标球的直线。想看懂这一杆，得站到布雷切尔那边想一想。"],["2023—2024","沿年表走到这里，赛程有了一段空白。下一页记下了裁决、禁赛期限，以及他后来怎样回忆训练。"],["纪律裁决","这一页按独立纪律委员会的裁决交代禁赛缘由，也记下临时停赛如何计入期限。读完再看他从哪里重新参赛。"],["0–2 → 6–2","里奇·沃顿先拿两局。接下来六局，赵心童把资格赛门票一格一格拉了回来。原页的票根可以动手拉。"],["四站","从斯德哥尔摩到蒙斯，四站连胜。等职业席位已确定，他还得回到球桌旁，把这个周末的比赛打完。"],["谢菲尔德","看入场照里的两只手。一只握杆，一只向看台举起。进入克鲁斯堡之前，他先在另一座场馆打了四轮。"],["两杆 147","奖杯展签下方有赵心童的名字。把它的来路往回找，斯德哥尔摩和曼彻斯特各留下了一杆满分。"],["四十个胜局","新赛季的职业席位已经拿回，这届世锦赛仍从资格赛首轮起步。四场，每一场都要先赢十局。"],["70 · 55 · 87","正赛首轮最后三局，小赵各用一杆收局。第一杆七十分开始之前，是杰克·琼斯先得了三十一分。"],["一张球桌","先看剧院外墙，再走进看台。正赛开始时场内有两张台，到了半决赛，中央只留一张。"],["九连胜","从第一场资格赛开始沿球路往前走。半决赛的终点是和偶像握手，再下一站，威廉姆斯在等他。"],["4–4","第一阶段，两个人谁也没甩开谁。第二阶段开局，罗尼贴库击红球失手，小赵接过来拿了五十七分。"],["8–0","从四比四往下翻。赵心童那一栏每次多一个数字，奥沙利文那一栏，八局都停在四。"],["一毫米","把原页的硫酸纸覆上去，先看见十八。把隔页向右挪一毫米，同一处又能读到十二。"],["18∶12","威廉姆斯把终场往后推了四局。赵心童最后一次上手，单杆八十七分，把这张票根上的比分写完。"],["蓝缎带","领奖台外的镜头里，蓝缎带从银杯旁垂下来。先认住这抹蓝，下一页还会看见它。"],["后台自拍","还是那座银杯，还是那条蓝缎带。到了后台，他把奖杯拉近，这回取景的人也在照片里。"],["宝安机场","人群里有人喊他「童童」。记者递到他手中的礼物，是前一天已经装好框的《晶报》头版。"],["看台之外","小时候，他在电视机前看丁俊晖夺冠。后来有家长带孩子来合影，说孩子是看了他的比赛才喜欢上斯诺克。"],["香港启德","晚场球台、对手张安达、颁奖时搭在马甲上的花环。这组照片把香港那天从比赛一直留到举杯。"],["134 · 65 · 131","世界大奖赛决赛，张安达拿下第十三局。后面三局，赵心童依次打出这一串分数。"],["四座奖杯","按城市重排奖杯，从利雅得的邀请赛出发，再到香港、特尔福德和曼彻斯特的球员系列赛。"],["两份选票","世界斯诺克巡回赛评出年度最佳球员，随队记者也投了票。两边选中的都是赵心童。"],["他的绰号","球迷给了他许多称呼。谈到「赵公子」，他在采访里说自己挺喜欢，也觉得这个名字跟自己的球风相搭。"],["三角框","白色立领贴着下颌，巨型三角球框则几乎有人高。看球框的一条斜边，怎样回应风衣的下摆。"],["椅上的球","在黑色皮椅和深色衣料之间找那颗亮色的球。下一页，同样熟悉的球形又出现在镜头正前方。"],["眼前的红球","赛场上，他的视线跟着球走。到了肖像里，一颗举到眼前的红球，换了一种方式让人看见他的眼睛。"],["拉菲","一张挨着膝盖，一张蹲到同一高度。把几张生活照连起来看，变化的是他和拉菲之间的距离。"],["1997—2026","沿年份把前面的照片接起来。童年、外卡、职业资格和克鲁斯堡，各有可以落回去的一个日期。"],["沿杆身看","站着看球员，先看到脸。把视线降到与球杆同高，再看他的眼睛如何落在目标线上。"],["换一个机位","从另一侧看，架杆手已经稳稳搭在台边。这一页和前一页取自两次不同的击球。"],["唱片 A 面","约克捧起的第一座排名赛奖杯，与柏林的第二座收进同一张唱片。两座城，中间只隔八周。"],["沙、嗒、咔、咚","擦粉、出杆、碰球、落袋。打开原页，点一下唱片中央，听画册为这四个动作配的拟音。"],["单杆 120","布雷切尔的粉球打丢了，小赵回到球台旁，把比分拉到七比三。翻到下一页，该你选路线。"],["库边折返点","约克和柏林两场决赛，对手加起来赢了几局？用这个数选库边，看看白球反弹后会往哪里走。"],["拉菲的视角","现在把视线放低到小狗的高度。球桌底下藏了三件小东西，原页可以一件一件找出来。"],["蓝巧粉、皮鞋、插头","把目光从台呢移到地板。记住已经找到的两样，再去另一半画面里找第三样。"],["左手持杆","卡面停在擦巧粉的一瞬。翻到下一页，把同一个人的远台、走位、围球、防守、节奏和抗压分别读一遍。"],["六维球探档案","六轴的等级是本册对球风的编辑观察。打开原页点轴名，每一项都能查到代表比赛和那杆球的细节。"],["30 局","比分格里，左边是赵心童，右边是威廉姆斯。试着找出两人相差不超过十分的三局。"],["3 · 10 · 8","第三、第六、第十六局，合计只差二十一分。第六局威廉姆斯打过单杆六十一分，胜者却是赵心童。"],["「太帅了！」","主持人请他挑偶像一个缺点。他先夸罗尼自律，再抛出这三个字。坐在直播课现场的同学都笑了。"],["第二阶段","少年合影里，罗尼的手搭在小赵肩上。克鲁斯堡的这张照片里，两人刚打完一场世锦赛半决赛。"],["We Are the Champions","约克夺冠那晚，他说想先好好睡一觉。第二天也许去唱卡拉 OK，连要点的歌都想好了。"],["坚持初心","世锦赛夺冠后，他发出身披国旗、手捧奖杯的照片。场外有那么多话想说，他自己只写了这四个字。"],["一张报纸的行程","从谢菲尔德拍下的照片，到深圳报纸的头版，再到机场递过来的相框。那张照片比人先一步到了家。"],["我记住的一杆","哪一杆让你记到现在？这一页留了个小球台，纸本藏家可以把白球、目标球和记得的那段路线画下来。"],["剧院外墙","最后一张照片把人带回剧院外面。看完墙上的冠军海报，整册的路也从深圳走到了谢菲尔德。"]]}</script>
+<script id="albumData" type="application/json">{"scout":[{"label":"远台准度","en":"LONG POTTING","rating":5,"figure":"3 次","event":"2021 英锦赛决赛 · 对布雷切尔","first":"布雷切尔记得，自己开完球，三次被他直接打进红球。","second":"第九局那颗远台红球，带出一杆 87 分。","url":"https://www.wst.tv/news/2021/december/05/sensation-zhao-is-uk-champion/"},{"label":"走位","en":"CUE-BALL CONTROL","rating":4,"figure":"67 分","event":"2025 世锦赛决赛 · 对威廉姆斯","first":"倒数第二颗红球落袋，白球碰顶袋袋角弹回来，","second":"刚好有角度打黑球。这一杆，他拿了 67 分。","url":"https://www.wst.tv/news/2025/may/04/the-final--frame-by-frame/"},{"label":"围球","en":"BREAK BUILDING","rating":5,"figure":"5 杆破百","event":"2026 世界大奖赛决赛 · 对张安达","first":"香港决赛，他五次单杆破百。最后三局依次是","second":"134、65、131 分，张安达再也没拿下一局。","url":"https://www.wst.tv/news/2026/february/08/zhao-makes-five-centuries-to-win-hong-kong-final-/"},{"label":"防守","en":"SAFETY PLAY","rating":3,"figure":"第 14 局","event":"2021 英锦赛决赛 · 对布雷切尔","first":"先打进远台红球，下一杆却把白球藏到黄球后面。","second":"红球还在台上，轮到对手先想怎么解。","url":"https://www.tntsports.co.uk/snooker/uk-championship/2021-2022/uk-championship-snooker-2021-zhao-xintong-rides-his-luck-to-open-up-lead-over-luca-brecel-in-final_sto8659772/story.shtml"},{"label":"出杆节奏","en":"SHOT RHYTHM","rating":5,"figure":"17.5 秒","event":"2025 世锦赛资格赛 · 对张家玮","first":"这场球平均每杆用时 17.5 秒。领结上别着小火焰猴，","second":"最后一局打了 141 分，比分定在 10∶3。","url":"https://www.wst.tv/news/2025/april/08/halo-world-championship-qualifying---day-two-updates/"},{"label":"抗压","en":"UNDER PRESSURE","rating":4,"figure":"1–4 → 5–4","event":"2026 世界大奖赛十六强 · 对塞尔比","first":"对手先到赛点，他连追四局。决胜局打到 45 分时","second":"薄黑球失手；等到塞尔比红球打丢，他重新上手收局。","url":"https://www.wst.tv/news/2026/february/05/world-grand-prix-day-three---evening-session-round-up/"}],"finalStats":{"frames":[{"n":1,"z":141,"m":0,"won":true,"total":[1,0],"session":1,"breaks":[51,77]},{"n":2,"z":100,"m":38,"won":true,"total":[2,0],"session":1,"breaks":[100]},{"n":3,"z":47,"m":44,"won":true,"total":[3,0],"session":1,"breaks":[]},{"n":4,"z":28,"m":66,"won":false,"total":[3,1],"session":1,"breaks":[]},{"n":5,"z":77,"m":49,"won":true,"total":[4,1],"session":1,"breaks":[57]},{"n":6,"z":71,"m":61,"won":true,"total":[5,1],"session":1,"breaks":[]},{"n":7,"z":119,"m":0,"won":true,"total":[6,1],"session":1,"breaks":[104]},{"n":8,"z":95,"m":0,"won":true,"total":[7,1],"session":1,"breaks":[83]},{"n":9,"z":0,"m":86,"won":false,"total":[7,2],"session":2,"breaks":[]},{"n":10,"z":8,"m":65,"won":false,"total":[7,3],"session":2,"breaks":[]},{"n":11,"z":85,"m":9,"won":true,"total":[8,3],"session":2,"breaks":[71]},{"n":12,"z":74,"m":0,"won":true,"total":[9,3],"session":2,"breaks":[56]},{"n":13,"z":14,"m":62,"won":false,"total":[9,4],"session":2,"breaks":[]},{"n":14,"z":0,"m":72,"won":false,"total":[9,5],"session":2,"breaks":[]},{"n":15,"z":96,"m":23,"won":true,"total":[10,5],"session":2,"breaks":[96]},{"n":16,"z":71,"m":63,"won":true,"total":[11,5],"session":2,"breaks":[71]},{"n":17,"z":43,"m":71,"won":false,"total":[11,6],"session":2,"breaks":[]},{"n":18,"z":76,"m":5,"won":true,"total":[12,6],"session":3,"breaks":[]},{"n":19,"z":18,"m":66,"won":false,"total":[12,7],"session":3,"breaks":[]},{"n":20,"z":65,"m":7,"won":true,"total":[13,7],"session":3,"breaks":[58]},{"n":21,"z":85,"m":45,"won":true,"total":[14,7],"session":3,"breaks":[]},{"n":22,"z":104,"m":1,"won":true,"total":[15,7],"session":3,"breaks":[52]},{"n":23,"z":14,"m":84,"won":false,"total":[15,8],"session":3,"breaks":[]},{"n":24,"z":79,"m":26,"won":true,"total":[16,8],"session":3,"breaks":[67]},{"n":25,"z":63,"m":36,"won":true,"total":[17,8],"session":3,"breaks":[]},{"n":26,"z":30,"m":101,"won":false,"total":[17,9],"session":4,"breaks":[]},{"n":27,"z":1,"m":62,"won":false,"total":[17,10],"session":4,"breaks":[]},{"n":28,"z":6,"m":96,"won":false,"total":[17,11],"session":4,"breaks":[]},{"n":29,"z":0,"m":73,"won":false,"total":[17,12],"session":4,"breaks":[]},{"n":30,"z":110,"m":8,"won":true,"total":[18,12],"session":4,"breaks":[87]}],"metrics":[{"label":"开场抢局","definition":"四个阶段的首局，赵心童赢了几局？","sample":[1,9,18,26],"hit":[1,18],"pct":50},{"label":"乘胜追击","definition":"同一阶段内，赢下一局后，再赢下一局的比例。","sample":[2,3,4,6,7,8,12,13,16,17,19,21,22,23,25],"hit":[2,3,6,7,8,12,16,21,22,25],"pct":67},{"label":"失局反弹","definition":"同一阶段内，输掉一局后，下一局扳回的比例。","sample":[5,10,11,14,15,20,24,27,28,29,30],"hit":[5,11,15,20,24,30],"pct":55},{"label":"咬住薄局","definition":"终局分差不超过 10 分的局中，他的胜率。","sample":[3,6,16],"hit":[3,6,16],"pct":100},{"label":"单杆火力","definition":"他赢下的局中，打出过单杆 50+ 的比例。","sample":[1,2,3,5,6,7,8,11,12,15,16,18,20,21,22,24,25,30],"hit":[1,2,5,7,8,11,12,15,16,20,22,24,30],"pct":72},{"label":"零封对手","definition":"他赢下的局中，对手整局得 0 分的比例。","sample":[1,2,3,5,6,7,8,11,12,15,16,18,20,21,22,24,25,30],"hit":[1,7,8,12],"pct":22}],"sources":["https://www.wst.tv/news/2025/may/04/the-final--frame-by-frame/","https://www.snooker.org/res/index.asp?event=1942"]},"gamePlates":{"14":"media/album-gamePlates-14-9b018f342e.jpg","20":"media/album-gamePlates-20-b25edf4b38.jpg","29":"media/album-gamePlates-29-f74cc590f0.jpg"},"fold":"media/album-fold-622fc2ae82.webp","pages":["media/album-pages-1-2e8b718e96.webp","media/album-pages-2-c1585e6455.webp","media/album-pages-3-f30b90089c.webp","media/album-pages-4-c5544282f7.webp","media/album-pages-5-309f731cfb.webp","media/album-pages-6-9a86660e02.webp","media/album-pages-7-ee88c3c7eb.webp","media/album-pages-8-016b462afc.webp","media/album-pages-9-f467106100.webp","media/album-pages-10-b577a84d96.webp","media/album-pages-11-de89e4de8b.webp","media/album-pages-12-d00ada3d85.webp","media/album-pages-13-3773ef42b8.webp","media/album-pages-14-71c913ad65.webp","media/album-pages-15-c17926cbea.webp","media/album-pages-16-db47da8087.webp","media/album-pages-17-fa2423a8e1.webp","media/album-pages-18-df6a31b724.webp","media/album-pages-19-00e5415af4.webp","media/album-pages-20-fc47b84fad.webp","media/album-pages-21-ec7f3b6044.webp","media/album-pages-22-64b2297492.webp","media/album-pages-23-20f11a1c00.webp","media/album-pages-24-629ab91441.webp","media/album-pages-25-4ac7504b28.webp","media/album-pages-26-8681b64941.webp","media/album-pages-27-e8f1faa154.webp","media/album-pages-28-a2dfda83ee.webp","media/album-pages-29-3c403db9b7.webp","media/album-pages-30-b89d138d05.webp","media/album-pages-31-3b7fc4d67a.webp","media/album-pages-32-3e025c1217.webp","media/album-pages-33-f67dd8bbc0.webp","media/album-pages-34-ea7d0f128d.webp","media/album-pages-35-864d21505d.webp","media/album-pages-36-d07a5973ae.webp","media/album-pages-37-0250f55ddd.webp","media/album-pages-38-65adb89d6e.webp","media/album-pages-39-68c92f8ee4.webp","media/album-pages-40-10fe7b1086.webp","media/album-pages-41-2961fae201.webp","media/album-pages-42-547f356725.webp","media/album-pages-43-ba7ffb37c8.webp","media/album-pages-44-6925c5c92d.webp","media/album-pages-45-62373c175d.webp","media/album-pages-46-922e0b310b.webp","media/album-pages-47-0af85784d5.webp","media/album-pages-48-086bc4f6c9.webp","media/album-pages-49-c1e5853fbd.webp","media/album-pages-50-1e748d40a0.webp","media/album-pages-51-40ad92308c.webp","media/album-pages-52-3148a11da1.webp","media/album-pages-53-41a77eff8e.webp","media/album-pages-54-6192d98daf.webp","media/album-pages-55-1d08fd32af.webp","media/album-pages-56-991719969b.webp","media/album-pages-57-b362988a75.webp","media/album-pages-58-0e9330a4ce.webp","media/album-pages-59-2205bc038f.webp","media/album-pages-60-6dd3da71fe.webp","media/album-pages-61-ac74e24978.webp","media/album-pages-62-18fe56e528.webp","media/album-pages-63-635ed3d712.webp","media/album-pages-64-603fc69293.webp"],"labels":["封面","私人藏书","在他出杆之前","目录","人物档案","第一杆就进了","第一杆就进了","新秀赛季","新秀赛季","约克与柏林","约克与柏林","布雷切尔眼里的他","布雷切尔眼里的他","小旋风的出杆","小旋风的出杆","偶像来捡球","偶像来捡球","停下来的日子","停下来的日子","再打一遍资格赛","再打一遍资格赛","一座奖杯，一整季","一座奖杯，一整季","四月的参赛名单","四月的参赛名单","走进克鲁斯堡","走进克鲁斯堡","翻完这八局","翻完这八局","世界冠军","世界冠军","两种镜头","两种镜头","五点四十五分，到家","五点四十五分，到家","花环与银杯","花环与银杯","这一年，谁选了他","这一年，谁选了他","赵公子","赵公子","赵公子","赵公子","散步的时间","散步的时间","把眼睛放低","把眼睛放低","两城，八周","两城，八周","借一次库边","借一次库边","桌子底下见","桌子底下见","小旋风球员卡","小旋风球员卡","三十局放映机","三十局放映机","说罗尼一个缺点？","说罗尼一个缺点？","冠军点歌单","冠军点歌单","写给下一杆","藏书证","封底"],"links":{"2":[{"to":14,"box":[25.71429,25.92593,17.61905,5.38721]},{"to":20,"box":[51.90476,25.92593,17.61905,5.38721]},{"to":29,"box":[75.71429,25.92593,17.61905,5.38721]},{"to":44,"box":[51.42857,83.26599,17.61905,3.26599]}],"4":[{"to":5,"box":[6.81195,14.97,39.85979,4.03817]},{"to":34,"box":[51.59635,14.97,39.85979,4.03817]},{"to":6,"box":[6.81195,18.97869,39.85979,4.03817]},{"to":36,"box":[51.59635,18.97869,39.85979,4.03817]},{"to":8,"box":[6.81195,23.07647,39.85979,4.03817]},{"to":38,"box":[51.59635,23.07647,39.85979,4.03817]},{"to":10,"box":[6.81195,27.08517,39.85979,4.03817]},{"to":40,"box":[51.59635,27.08517,39.85979,4.03817]},{"to":12,"box":[6.81195,31.09386,39.85979,4.03817]},{"to":44,"box":[51.59635,31.09386,39.85979,4.03817]},{"to":14,"box":[6.81195,35.19164,39.85979,4.03817]},{"to":46,"box":[51.59635,35.19164,39.85979,4.03817]},{"to":16,"box":[6.81195,39.20033,39.85979,4.03817]},{"to":48,"box":[51.59635,39.20033,39.85979,4.03817]},{"to":18,"box":[6.81195,43.20902,39.85979,4.03817]},{"to":50,"box":[51.59635,43.20902,39.85979,4.03817]},{"to":20,"box":[6.81195,47.3068,39.85979,4.03817]},{"to":52,"box":[51.59635,47.3068,39.85979,4.03817]},{"to":22,"box":[6.81195,51.3155,39.85979,4.03817]},{"to":54,"box":[51.59635,51.3155,39.85979,4.03817]},{"to":24,"box":[6.81195,55.41327,39.85979,4.03817]},{"to":56,"box":[51.59635,55.41327,39.85979,4.03817]},{"to":26,"box":[6.81195,59.42197,39.85979,4.03817]},{"to":58,"box":[51.59635,59.42197,39.85979,4.03817]},{"to":28,"box":[6.81195,63.43066,39.85979,4.03817]},{"to":60,"box":[51.59635,63.43066,39.85979,4.03817]},{"to":30,"box":[6.81195,67.52844,39.85979,4.03817]},{"to":62,"box":[51.59635,67.52844,39.85979,4.03817]},{"to":32,"box":[6.81195,71.53713,39.85979,4.03817]}],"12":[{"to":29,"box":[4.28571,4.0404,29.52381,3.0303]}],"14":[{"to":48,"box":[3.80952,93.60269,41.42857,4.7138]}],"16":[{"to":28,"box":[59.7619,78.55219,22.61905,13.0303]}],"28":[{"to":16,"box":[52.85714,56.22896,23.80952,4.7138]}],"29":[{"to":31,"box":[4.28571,91.91919,50.95238,5.05051]}],"31":[{"to":49,"box":[7.61905,24.91582,38.09524,3.0303]}],"34":[{"to":62,"box":[44.7619,83.83838,28.57143,4.7138]}],"44":[{"to":52,"box":[3.80952,42.08754,25.71429,4.7138]}],"49":[{"to":50,"box":[5.2381,94.27609,38.09524,4.3771]}],"50":[{"to":12,"box":[5.71429,91.91919,50.0,5.05051]}],"51":[{"to":29,"box":[46.66667,89.89899,44.7619,4.7138]}],"55":[{"to":56,"box":[55.71429,94.27609,38.09524,3.7037]}],"57":[{"to":54,"box":[5.71429,91.91919,80.95238,5.72391]}],"62":[{"to":34,"box":[10.0,45.6229,21.90476,3.7037]}]},"cards":["media/album-cards-1-150817595d.webp","media/album-cards-2-fcef46c985.webp"],"overlays":{"5":"media/album-overlays-5-e4e112a0f1.webp","30":"media/album-overlays-30-1b3ba16934.webp","30b":"media/album-overlays-30b-4f2263b00e.webp"},"film":{"paper":"media/album-film-paper-071b6cd473.webp","ink":"media/album-film-ink-8353449fff.webp"},"edges":["media/album-edges-1-8851e0ebc2.webp","media/album-edges-2-a87b014b54.webp","media/album-edges-3-ba0c706e4e.webp","media/album-edges-4-b4039c426d.webp","media/album-edges-5-52aea5ec0f.webp","media/album-edges-6-b2f69717f7.webp","media/album-edges-7-9515dfc36e.webp","media/album-edges-8-7fbbf74bea.webp","media/album-edges-9-d67b2490a0.webp","media/album-edges-10-1dfe5b64c7.webp","media/album-edges-11-9478887819.webp","media/album-edges-12-1195df386e.webp","media/album-edges-13-40d31539a7.webp","media/album-edges-14-ab1c801dbd.webp","media/album-edges-15-954d16315c.webp","media/album-edges-16-aa7e33e22a.webp","media/album-edges-17-7859c7e291.webp","media/album-edges-18-4047e3fdbe.webp","media/album-edges-19-1d25f462f9.webp","media/album-edges-20-30f282a086.webp","media/album-edges-21-bf676e074b.webp","media/album-edges-22-5a491248b4.webp","media/album-edges-23-e2a74c6072.webp"],"sound":"media/album-sound-4b3df5061e.wav","screenPages":["media/paper-1-61cd7466b0.webp","media/paper-2-2162b690d8.webp","media/paper-3-2fc35b42b6.webp","media/paper-4-172a5e8ed2.webp","media/paper-5-a1b4c50c2c.webp","media/paper-6-f1a12b308b.webp","media/paper-7-64b2a24caa.webp","media/paper-8-9c99ce91b5.webp","media/paper-9-8b2b329406.webp","media/paper-10-4450c56117.webp","media/paper-11-43cfeec698.webp","media/paper-12-87d32eacc0.webp","media/paper-13-66a5f0ef28.webp","media/paper-14-156168af3f.webp","media/paper-15-cec62ad3f1.webp","media/paper-16-bda5dabfa6.webp","media/paper-17-7a2ec5b6f7.webp","media/paper-18-d16fdccc7c.webp","media/paper-19-0ea5602619.webp","media/paper-20-72c741a073.webp","media/paper-21-fd5bcac91f.webp","media/paper-22-12b88d0ec9.webp","media/paper-23-152e524a58.webp","media/paper-24-349ab10a4b.webp","media/paper-25-9569768485.webp","media/paper-26-77e1fd7e0d.webp","media/paper-27-133ac6944e.webp","media/paper-28-08f5d65dfe.webp","media/paper-29-46cd67dee6.webp","media/paper-30-47cac73f44.webp","media/paper-31-7841a7d00a.webp","media/paper-32-6d73c44a83.webp","media/paper-33-23d1a415d1.webp","media/paper-34-aec4a8cf20.webp","media/paper-35-97399c5f44.webp","media/paper-36-cdd2f5483e.webp","media/paper-37-af51770427.webp","media/paper-38-75d96be2f0.webp","media/paper-39-85b9f024a6.webp","media/paper-40-664043694c.webp","media/paper-41-c5cc20a14e.webp","media/paper-42-fd5a68e4f8.webp","media/paper-43-db88ead337.webp","media/paper-44-3d2b26cc5b.webp","media/paper-45-de5ebf2263.webp","media/paper-46-71567110ff.webp","media/paper-47-e4a6498fa8.webp","media/paper-48-3d040a177d.webp","media/paper-49-1275e7356f.webp","media/paper-50-830115903a.webp","media/paper-51-fc87ca0012.webp","media/paper-52-429d76ec74.webp","media/paper-53-538b30cd14.webp","media/paper-54-17d15e8cec.webp","media/paper-55-4a69ec0b8a.webp","media/paper-56-72a11b3c1e.webp","media/paper-57-3b2529d178.webp","media/paper-58-52b3425eac.webp","media/paper-59-c1dc744b98.webp","media/paper-60-6678599eda.webp","media/paper-61-db05522da2.webp","media/paper-62-fed351fc95.webp","media/paper-63-0529f794ac.webp","media/paper-64-ec945a265f.webp"],"signingLeaf":"media/signing-leaf-335038f7dd.webp","marginNotes":[["深圳至谢菲尔德","封面上的两座城市，一座是小赵第一次拿起球杆的地方，一座是他后来举起世锦赛奖杯的地方。"],["藏书票","名字留在书的最前面。旁边那张擦巧粉的照片，拍的是两杆球之间的一小段安静。"],["白球还在走","红球进袋时，试着再看一秒白球。它最后停在哪里，决定了赵心童下一次会往哪边走。"],["翻到哪一杆","想先看他怎么打球，可以从第十二页的约克远台开始；想先认识他，可以去第四十四页找拉菲。"],["左手","同一个人在球场上被叫作小旋风，在球迷口中又成了赵公子。把他的左手和这两个名字一起记住。"],["八岁","在深圳松岗，父亲带他去了朋友的俱乐部。很多年后提起开头，他记得的还是第一次把球打进袋里的那两下。"],["6–1","十六岁的外卡球员遇上六届世界冠军史蒂夫·戴维斯。七局打完，六局归赵心童。"],["菲尔特","少年照片里的练球服换成了白衬衫、黑领结。站直的这一张，和下一页俯身击球的那一张，拍于同一届赛事。"],["白袖口","在保罗·亨特经典赛的照片里，顺着他的袖口往下看，布料离台呢只剩一点距离。"],["2021.12.05","英锦赛决赛结束，金纸落下来。把这一刻和下一页柏林的水晶奖杯放在一起，中间只隔八周。"],["9–0","德国大师赛决赛，颜丙涛坐在另一侧。赵心童连赢九局，打完了，两人到球台边拥抱。"],["单杆 87","约克晚场开打时是五比三。第九局，那颗远台红球给他打开了一杆八十七分的入口。"],["三次","布雷切尔记得，有三次自己才开完球，对手就打进红球。他只好又坐回去，看着分数往上走。"],["17.5 秒","世锦赛资格赛对张家玮，小赵平均每杆用时十七秒半。打开原页，启动表盘，凭感觉叫停。"],["手架","右手的拇指贴住食指，球杆在那道槽里往复。真正把它送出去的，是画面另一端的左手。"],["一堂练习课","罗尼从伦敦开车到谢菲尔德，陪他练完，还帮他捡球。两个人也会在喝下午茶时，把没打好的几杆重新说一遍。"],["黄球后面","约克决赛第十四局，他让黄球挡住对手通往目标球的直线。想看懂这一杆，得站到布雷切尔那边想一想。"],["2023—2024","沿年表走到这里，赛程有了一段空白。下一页记下了裁决、禁赛期限，以及他后来怎样回忆训练。"],["纪律裁决","这一页按独立纪律委员会的裁决交代禁赛缘由，也记下临时停赛如何计入期限。读完再看他从哪里重新参赛。"],["0–2 → 6–2","里奇·沃顿先拿两局。接下来六局，赵心童把资格赛门票一格一格拉了回来。原页的票根可以动手拉。"],["四站","从斯德哥尔摩到蒙斯，四站连胜。等职业席位已确定，他还得回到球桌旁，把这个周末的比赛打完。"],["谢菲尔德","看入场照里的两只手。一只握杆，一只向看台举起。进入克鲁斯堡之前，他先在另一座场馆打了四轮。"],["两杆 147","奖杯展签下方有赵心童的名字。把它的来路往回找，斯德哥尔摩和曼彻斯特各留下了一杆满分。"],["四十个胜局","新赛季的职业席位已经拿回，这届世锦赛仍从资格赛首轮起步。四场，每一场都要先赢十局。"],["70 · 55 · 87","正赛首轮最后三局，小赵各用一杆收局。第一杆七十分开始之前，是杰克·琼斯先得了三十一分。"],["一张球桌","先看剧院外墙，再走进看台。正赛开始时场内有两张台，到了半决赛，中央只留一张。"],["九连胜","从第一场资格赛开始沿球路往前走。半决赛的终点是和偶像握手，再下一站，威廉姆斯在等他。"],["4–4","第一阶段，两个人谁也没甩开谁。第二阶段开局，罗尼贴库击红球失手，小赵接过来拿了五十七分。"],["8–0","从四比四往下翻。赵心童那一栏每次多一个数字，奥沙利文那一栏，八局都停在四。"],["一毫米","把原页的硫酸纸覆上去，先看见十八。把隔页向右挪一毫米，同一处又能读到十二。"],["18∶12","威廉姆斯把终场往后推了四局。赵心童最后一次上手，单杆八十七分，把这张票根上的比分写完。"],["蓝缎带","领奖台外的镜头里，蓝缎带从银杯旁垂下来。先认住这抹蓝，下一页还会看见它。"],["后台自拍","还是那座银杯，还是那条蓝缎带。到了后台，他把奖杯拉近，这回取景的人也在照片里。"],["宝安机场","人群里有人喊他「童童」。记者递到他手中的礼物，是前一天已经装好框的《晶报》头版。"],["看台之外","小时候，他在电视机前看丁俊晖夺冠。后来有家长带孩子来合影，说孩子是看了他的比赛才喜欢上斯诺克。"],["香港启德","晚场球台、对手张安达、颁奖时搭在马甲上的花环。这组照片把香港那天从比赛一直留到举杯。"],["134 · 65 · 131","世界大奖赛决赛，张安达拿下第十三局。后面三局，赵心童依次打出这一串分数。"],["四座奖杯","按城市重排奖杯，从利雅得的邀请赛出发，再到香港、特尔福德和曼彻斯特的球员系列赛。"],["两份选票","世界斯诺克巡回赛评出年度最佳球员，随队记者也投了票。两边选中的都是赵心童。"],["他的绰号","球迷给了他许多称呼。谈到「赵公子」，他在采访里说自己挺喜欢，也觉得这个名字跟自己的球风相搭。"],["三角框","白色立领贴着下颌，巨型三角球框则几乎有人高。看球框的一条斜边，怎样回应风衣的下摆。"],["椅上的球","在黑色皮椅和深色衣料之间找那颗亮色的球。下一页，同样熟悉的球形又出现在镜头正前方。"],["眼前的红球","赛场上，他的视线跟着球走。到了肖像里，一颗举到眼前的红球，换了一种方式让人看见他的眼睛。"],["拉菲","一张挨着膝盖，一张蹲到同一高度。把几张生活照连起来看，变化的是他和拉菲之间的距离。"],["1997—2026","沿年份把前面的照片接起来。童年、外卡、职业资格和克鲁斯堡，各有可以落回去的一个日期。"],["沿杆身看","站着看球员，先看到脸。把视线降到与球杆同高，再看他的眼睛如何落在目标线上。"],["换一个机位","从另一侧看，架杆手已经稳稳搭在台边。这一页和前一页取自两次不同的击球。"],["唱片 A 面","约克捧起的第一座排名赛奖杯，与柏林的第二座收进同一张唱片。两座城，中间只隔八周。"],["沙、嗒、咔、咚","擦粉、出杆、碰球、落袋。打开原页，点一下唱片中央，听画册为这四个动作配的拟音。"],["单杆 120","布雷切尔的粉球打丢了，小赵回到球台旁，把比分拉到七比三。翻到下一页，该你选路线。"],["库边折返点","约克和柏林两场决赛，对手加起来赢了几局？用这个数选库边，看看白球反弹后会往哪里走。"],["拉菲的视角","现在把视线放低到小狗的高度。球桌底下藏了三件小东西，原页可以一件一件找出来。"],["蓝巧粉、皮鞋、插头","把目光从台呢移到地板。记住已经找到的两样，再去另一半画面里找第三样。"],["左手持杆","卡面停在擦巧粉的一瞬。翻到下一页，把同一个人的远台、走位、围球、防守、节奏和抗压分别读一遍。"],["六维球探档案","六轴的等级是本册对球风的编辑观察。打开原页点轴名，每一项都能查到代表比赛和那杆球的细节。"],["30 局","比分格里，左边是赵心童，右边是威廉姆斯。试着找出两人相差不超过十分的三局。"],["3 · 10 · 8","第三、第六、第十六局，合计只差二十一分。第六局威廉姆斯打过单杆六十一分，胜者却是赵心童。"],["「太帅了！」","主持人请他挑偶像一个缺点。他先夸罗尼自律，再抛出这三个字。坐在直播课现场的同学都笑了。"],["第二阶段","少年合影里，罗尼的手搭在小赵肩上。克鲁斯堡的这张照片里，两人刚打完一场世锦赛半决赛。"],["We Are the Champions","约克夺冠那晚，他说想先好好睡一觉。第二天也许去唱卡拉 OK，连要点的歌都想好了。"],["坚持初心","世锦赛夺冠后，他发出身披国旗、手捧奖杯的照片。场外有那么多话想说，他自己只写了这四个字。"],["一张报纸的行程","从谢菲尔德拍下的照片，到深圳报纸的头版，再到机场递过来的相框。那张照片比人先一步到了家。"],["我记住的一杆","哪一杆让你记到现在？这一页留了个小球台，纸本藏家可以把白球、目标球和记得的那段路线画下来。"],["剧院外墙","最后一张照片把人带回剧院外面。看完墙上的冠军海报，整册的路也从深圳走到了谢菲尔德。"]]}</script>
 <script>
 'use strict';
 const album=JSON.parse(document.getElementById('albumData').textContent);
@@ -184,6 +207,7 @@ byId('listen').onclick=playSound;
 function featureFeedback(){
   const pages=activePages(),status=byId('featureStatus');
   if(extra||!pages.includes(14))watchStart=null;byId('studioHub').hidden=extra||!pages.some(n=>[1,2,4,14,20,29,54,55,56,57,58,59,60,61,64].includes(n));
+  byId('signatureOpen').hidden=!extra&&!pages.some(n=>n===1||n===4);
   byId('foldBtn').hidden=!extra&&!pages.some(n=>[46,47,52,53].includes(n));
   const hear=!extra&&pages.some(n=>n===48||n===49);
   byId('listen').hidden=!hear;
@@ -225,11 +249,7 @@ function studioHotspots(el,n){
     b.classList.add('ticketPull');const cover=document.createElement('span');cover.className='ticketMask';blank(cover,x,y,w,h);b.append(cover);
     const hint=document.createElement('span');hint.className='pullHint';b.append(hint);
     const paint=()=>{cover.style.clipPath='inset('+ticketCount/6*100+'% 0 0 0)';hint.textContent=ticketCount===6?'再拉一次':'↓ '+(ticketCount?'继续拉票':'向下拉票');hint.style.top=(ticketCount===6?84:Math.min(84,ticketCount/6*100+4))+'%';hint.style.left=ticketCount===6?'8%':'40%';b.setAttribute('aria-label','拉开六联票，当前 '+ticketCount+'–2');};
-    let startY,initial,moved=false;
-    b.onpointerdown=e=>{startY=e.clientY;initial=ticketCount;moved=false;b.setPointerCapture(e.pointerId)};
-    b.onpointermove=e=>{if(startY===undefined)return;const dy=e.clientY-startY;if(Math.abs(dy)>4)moved=true;if(moved){ticketCount=Math.max(0,Math.min(6,initial+Math.round(6*dy/b.getBoundingClientRect().height)));paint()}};
-    b.onpointerup=()=>{startY=undefined};b.onpointercancel=()=>{startY=undefined;moved=false};
-    b.onclick=e=>{if(!moved||e.detail===0)ticketCount=(ticketCount+1)%7;moved=false;paint()};paint();return;
+    bindTicketDrag(b,paint);paint();return;
   }
   const buttons=[];
   function paintBoard(){
@@ -379,99 +399,245 @@ function restorePage(){
 addEventListener('popstate',restorePage);
 const stage=byId('stage');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
-let turning=null,pointer=null,suppressUntil=0;
-const limit=v=>Math.max(0,Math.min(1,v));
-function turnImage(src,x,y,w,h){
-  const im=new Image();im.alt='';im.draggable=false;im.src=src;
-  Object.assign(im.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
-  return im;
+const limit=n=>Math.min(1,Math.max(0,n));
+let turning=null,pointer=null,wheel=null,suppressUntil=0;
+const warm=new Map();
+
+function prefetchLeaves(){
+  if(extra)return;
+  const visible=activePages(),from=Math.max(1,visible[0]-2),to=Math.min(album.pages.length,visible.at(-1)+2);
+  for(const n of warm.keys())if(n<from||n>to)warm.delete(n);
+  for(let n=from;n<=to;n++){
+    const src=art(n);
+    if(warm.get(n)?.getAttribute('src')===src)continue;
+    const im=new Image();
+    im.decoding='async';im.src=src;warm.set(n,im);
+    if(im.decode)im.decode().catch(()=>{});
+  }
+}
+function paperFace(src,side=''){
+  const face=document.createElement('div'),img=new Image();
+  face.className='paperFace '+side;img.alt='';img.draggable=false;img.src=src;
+  face.append(img);return face;
+}
+function placeLeaf(node,left,w,h){
+  Object.assign(node.style,{left:left+'px',top:(-h/2)+'px',width:w+'px',height:h+'px'});
+  return node;
 }
 function clearTurn(){
+  stage.classList.remove('is-dragging');
   if(!turning)return;
-  cancelAnimationFrame(turning.frame);turning.layer.remove();turning=null;
+  cancelAnimationFrame(turning.frame);turning.layer?.remove();turning=null;
   byId('book').style.visibility='';
 }
 function prepareTurn(dir){
   if(extra||turning)return false;
   const sets=groups(),index=sets.findIndex(g=>g.includes(folio)),next=sets[index+dir];
   if(!next)return false;
-  const current=sets[index],pair=spreadMode();
   const leaves=[...byId('book').children],moving=dir>0?leaves.length-1:0;
-  const stageRect=stage.getBoundingClientRect(),r=leaves[moving].getBoundingClientRect();
-  const x=r.left-stageRect.left,y=r.top-stageRect.top,w=r.width,h=r.height;
-  const left=(stageRect.width-next.length*w)/2;
-  const layer=document.createElement('div');layer.className='turnLayer';layer.setAttribute('aria-hidden','true');
-  next.forEach((n,i)=>layer.append(turnImage(art(n),left+i*w,y,w,h)));
-  leaves.forEach((leaf,i)=>{if(i!==moving){const box=leaf.getBoundingClientRect();layer.append(turnImage(leaf.firstElementChild.src,box.left-stageRect.left,y,w,h))}});
-  const flap=document.createElement('div');flap.className='flap';
-  Object.assign(flap.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',transformOrigin:dir>0?'left center':'right center'});
-  const a=turnImage(leaves[moving].firstElementChild.src,0,0,w,h);a.className='recto';flap.append(a);
-  if(pair){const b=turnImage(art(dir>0?next[0]:next.at(-1)),0,0,w,h);b.className='verso';flap.append(b)}
-  layer.append(flap);stage.append(layer);byId('book').style.visibility='hidden';
-  const destX=dir>0?left+w:left+(next.length-1)*w;
-  const startX=dir>0?x:x+w;
-  turning={dir,next,layer,flap,w,p:0,shift:pair?destX-startX:0,pair,frame:0};
+  const rect=leaves[moving].getBoundingClientRect(),box=stage.getBoundingClientRect();
+  const w=rect.width,h=rect.height,hinge=(dir>0?rect.left:rect.right)-box.left;
+  const pair=spreadMode();
+  turning={dir,next:next[0],pair,w,p:0,frame:0,goal:null,queued:0,reduced:motion.matches};
+  if(turning.reduced)return true;
+
+  const style=getComputedStyle(stage);
+  const innerWidth=stage.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+  const innerHeight=stage.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);
+  const targetW=Math.min(innerWidth/next.length,innerHeight*210/297);
+  const left=(box.width-next.length*targetW)/2;
+  const endHinge=pair?(dir>0?left+targetW:left+(next.length-1)*targetW):hinge;
+  const layer=document.createElement('div'),desk=document.createElement('div'),flap=document.createElement('div');
+  layer.className='turnLayer'+(dir<0?' reverse':'');layer.setAttribute('aria-hidden','true');
+  desk.className='turnDesk';layer.append(desk);
+  const movingX=dir>0?0:-w;
+  if(!pair||next.length===2){
+    const under=dir>0?next.at(-1):next[0];
+    desk.append(placeLeaf(paperFace(art(under)),movingX,w,h));
+  }
+  if(leaves.length===2){
+    desk.append(placeLeaf(paperFace(leaves[1-moving].firstElementChild.src),dir>0?-w:0,w,h));
+  }
+  flap.className='flap';flap.style.transformOrigin=dir>0?'left center':'right center';
+  flap.append(paperFace(leaves[moving].firstElementChild.src,'recto'));
+  if(pair)flap.append(paperFace(art(dir>0?next[0]:next.at(-1)),'verso'));
+  desk.append(placeLeaf(flap,movingX,w,h));stage.append(layer);
+  byId('book').style.visibility='hidden';
+  Object.assign(turning,{layer,desk,flap,hinge,endHinge,scale:targetW/w,centerY:(rect.top+rect.bottom)/2-box.top-box.height/2});
+  paintTurn(0);
   return true;
 }
-function paintTurn(p){
-  if(!turning)return;
-  const t=turning;t.p=limit(p);
-  if(motion.matches){t.flap.style.opacity=1-t.p;return}
-  const angle=(t.pair?180:89.9)*t.dir*-t.p;
-  t.flap.style.transform='translateX('+(t.shift*t.p)+'px) rotateY('+angle+'deg)';
-  t.flap.style.setProperty('--shade',String(.28*Math.sin(t.p*Math.PI)));
+function paintTurn(progress){
+  const t=turning;if(!t)return;
+  const p=t.p=limit(progress);
+  if(t.reduced)return;
+  const shift=t.hinge+(t.endHinge-t.hinge)*p,scale=1+(t.scale-1)*p;
+  t.desk.style.transform='translate3d('+shift+'px,'+(t.centerY*(1-p))+'px,0) scale('+scale+')';
+  const angle=(t.pair?180:90)*-t.dir*p;
+  t.flap.style.transform='rotateY('+angle+'deg)';
+  t.flap.style.setProperty('--shade',String(.56*Math.sin(p*Math.PI)));
 }
 function settle(commit){
-  if(!turning)return;
-  const t=turning,start=t.p,end=commit?1:0,ts=performance.now(),duration=motion.matches?0:Math.max(90,365*Math.abs(end-start));
-  const run=now=>{
+  const t=turning;if(!t)return;
+  cancelAnimationFrame(t.frame);
+  const from=t.p,end=commit?1:0;
+  t.goal=end;
+  const duration=t.reduced?0:Math.max(80,Math.min(390,370*Math.sqrt(Math.abs(end-from))));
+  const start=performance.now();
+  function advance(now){
     if(turning!==t)return;
-    const u=duration?limit((now-ts)/duration):1;
-    paintTurn(start+(end-start)*(1-Math.pow(1-u,3)));
-    if(u<1){t.frame=requestAnimationFrame(run);return}
-    const n=t.next[0];clearTurn();if(commit)goto(n,false);
-  };
-  t.frame=requestAnimationFrame(run);
+    const u=duration?limit((now-start)/duration):1;
+    paintTurn(from+(end-from)*(1-Math.pow(1-u,3)));
+    if(u<1){t.frame=requestAnimationFrame(advance);return}
+    const queued=t.queued;
+    clearTurn();if(commit)goto(t.next,false);
+    if(queued)step(queued);
+  }
+  if(duration)t.frame=requestAnimationFrame(advance);else advance(start);
 }
 function step(dir){
   if(extra){whichSide=Math.max(0,Math.min(1,whichSide+dir));draw();return}
-  if(!turning&&prepareTurn(dir))settle(true);
+  if(turning){
+    if(pointer?.drag)return;
+    if(turning.dir!==dir){
+      turning.queued=0;settle(false);
+    }else if(turning.goal===0)settle(true);
+    else turning.queued=dir;
+    return;
+  }
+  if(prepareTurn(dir))settle(true);
+}
+
+function dragAxis(dx,dy){
+  const x=Math.abs(dx),y=Math.abs(dy);
+  if(Math.max(x,y)<6)return null;
+  return x>=1.18*y?'horizontal':'vertical';
+}
+function bindTicketDrag(button,paint){
+  let hold=null,moved=false;
+  button.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    hold={id:e.pointerId,x:e.clientX,y:e.clientY,initial:ticketCount,axis:null};
+    moved=false;button.setPointerCapture(e.pointerId);
+  };
+  button.onpointermove=e=>{
+    if(!hold||e.pointerId!==hold.id)return;
+    const dy=e.clientY-hold.y;
+    if(!hold.axis)hold.axis=dragAxis(e.clientX-hold.x,dy);
+    if(!hold.axis)return;
+    moved=true;
+    if(hold.axis==='horizontal')return;
+    ticketCount=Math.max(0,Math.min(6,hold.initial+Math.round(6*dy/button.getBoundingClientRect().height)));
+    paint();
+  };
+  const end=e=>{if(hold&&e.pointerId===hold.id)hold=null};
+  button.onpointerup=end;button.onpointercancel=end;button.onlostpointercapture=end;
+  button.onclick=e=>{
+    if(!moved||e.detail===0)ticketCount=(ticketCount+1)%7;
+    moved=false;paint();
+  };
+}
+function resetWheel(){
+  if(wheel)clearTimeout(wheel.timer);
+  wheel=null;
 }
 stage.addEventListener('pointerdown',e=>{
-  suppressUntil=0;
-  if(!e.isPrimary||e.button!==0||turning||extra||e.target.closest('.ticketPull,input'))return;
-  pointer={id:e.pointerId,x:e.clientX,y:e.clientY,ts:performance.now(),drag:false};
+  if(!e.isPrimary||e.button!==0||extra||e.target.closest('input'))return;
+  if(turning&&turning.goal===null&&!pointer)clearTurn();
+  resetWheel();suppressUntil=0;
+  if(turning)return;
+  pointer={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastTime:performance.now(),speed:0,drag:false};
 });
-stage.addEventListener('pointermove',e=>{
+window.addEventListener('pointermove',e=>{
   if(!pointer||e.pointerId!==pointer.id)return;
-  const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;
-  if(!pointer.drag){
-    if(Math.max(Math.abs(dx),Math.abs(dy))<9)return;
-    if(Math.abs(dx)<1.3*Math.abs(dy)){pointer=null;return}
-    if(!prepareTurn(dx<0?1:-1)){pointer=null;return}
-    pointer.drag=true;stage.setPointerCapture(e.pointerId);
+  const p=pointer,dx=e.clientX-p.x,dy=e.clientY-p.y;
+  if(!p.drag){
+    const axis=dragAxis(dx,dy);
+    if(!axis)return;
+    if(axis==='vertical'){pointer=null;return}
+    p.drag=true;stage.setPointerCapture(e.pointerId);
   }
-  paintTurn(-dx*turning.dir/(turning.w*.92));
+  const dir=dx<0?1:-1;
+  if(turning&&turning.dir!==dir)clearTurn();
+  if(!turning&&!prepareTurn(dir))return;
+  stage.classList.add('is-dragging');
+  const now=performance.now(),elapsed=Math.max(1,now-p.lastTime);
+  if(e.clientX!==p.lastX)p.speed=.35*p.speed+.65*(e.clientX-p.lastX)/elapsed;
+  p.lastTime=now;p.lastX=e.clientX;
+  const travel=turning.w*(turning.pair?1.5:.94);
+  paintTurn(Math.abs(dx)/Math.max(1,travel));
 });
 function release(e,cancel){
-  if(!pointer||e.pointerId!==pointer.id)return;
-  const p=pointer;pointer=null;
-  if(stage.hasPointerCapture(e.pointerId))stage.releasePointerCapture(e.pointerId);
-  if(!p.drag||!turning)return;
-  suppressUntil=performance.now()+430;
-  const shift=(p.x-e.clientX)*turning.dir;
-  settle(!cancel&&(turning.p>.21||shift>25&&shift/Math.max(1,performance.now()-p.ts)>.23));
+  const p=pointer;if(!p||e.pointerId!==p.id)return;
+  pointer=null;
+  if(stage.hasPointerCapture(p.id))stage.releasePointerCapture(p.id);
+  stage.classList.remove('is-dragging');
+  if(!p.drag)return;
+  suppressUntil=performance.now()+320;
+  if(!turning)return;
+  const recent=performance.now()-p.lastTime<110;
+  const velocity=recent?-turning.dir*p.speed:0;
+  const distance=(p.x-e.clientX)*turning.dir;
+  settle(!cancel&&velocity>-.22&&(turning.p>=.2||(distance>20&&velocity>.25)));
 }
-stage.addEventListener('pointerup',e=>release(e,false));stage.addEventListener('pointercancel',e=>release(e,true));
-stage.addEventListener('click',e=>{if(performance.now()<suppressUntil){e.preventDefault();e.stopImmediatePropagation()}},true);
-addEventListener('pointerup',e=>{if(pointer&&!pointer.drag&&pointer.id===e.pointerId)pointer=null});
-const warm=new Map();
-function prefetchLeaves(){
-  if(extra)return;
-  const visible=activePages(),from=Math.max(1,visible[0]-2),to=Math.min(album.pages.length,visible.at(-1)+2);
-  for(const n of warm.keys())if(n<from||n>to)warm.delete(n);
-  for(let n=from;n<=to;n++)if(!warm.has(n)){const im=new Image();im.decoding='async';im.src=art(n);warm.set(n,im)}
-}
+window.addEventListener('pointerup',e=>release(e,false));
+window.addEventListener('pointercancel',e=>release(e,true));
+stage.addEventListener('lostpointercapture',e=>{
+  if(e.target===stage&&!stage.hasPointerCapture(e.pointerId))release(e,true);
+});
+stage.addEventListener('click',e=>{
+  if(performance.now()<suppressUntil){e.preventDefault();e.stopImmediatePropagation()}
+},true);
+window.addEventListener('blur',()=>{
+  if(turning?.goal===null)settle(false);
+  pointer=null;resetWheel();
+});
+
+stage.addEventListener('wheel',e=>{
+  if(extra||e.ctrlKey||e.metaKey||pointer||document.querySelector('dialog[open]'))return;
+  let delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+  if(e.deltaMode===1)delta*=18;
+  if(e.deltaMode===2)delta*=stage.clientHeight;
+  if(!delta)return;
+  e.preventDefault();
+  const now=performance.now(),dir=Math.sign(delta),amount=Math.abs(delta);
+  const tick=e.deltaMode!==0||(e.deltaX===0&&(amount===100||amount===120));
+  const reverse=wheel&&dir!==wheel.dir&&amount>=3;
+  const renewedTick=wheel?.locked&&tick&&wheel.tick&&now-wheel.last>55;
+  if(!wheel||now-wheel.last>155||reverse||renewedTick){
+    resetWheel();
+    wheel={dir,locked:false,total:0,last:now,timer:0,tick};
+    if(turning&&turning.dir!==dir){
+      settle(false);
+      wheel.locked=true;
+    }
+  }
+  const gesture=wheel;gesture.last=now;clearTimeout(gesture.timer);
+  gesture.timer=setTimeout(()=>{
+    if(wheel!==gesture)return;
+    if(!gesture.locked&&turning?.goal===null)settle(gesture.total>=28);
+    resetWheel();
+  },155);
+  if(gesture.locked||dir!==gesture.dir)return;
+  if(turning&&turning.goal!==null){
+    if(gesture.total+amount>=28){
+      step(dir);gesture.locked=true;
+    }else gesture.total+=amount;
+    return;
+  }
+  if(!turning&&!prepareTurn(dir)){gesture.locked=true;return}
+  gesture.total+=amount;
+  // A discrete wheel notch commits immediately; a trackpad previews a turn as its deltas accumulate.
+  if(tick||gesture.total>=86){
+    gesture.locked=true;settle(true);return;
+  }
+  if(!turning.frame){
+    turning.frame=requestAnimationFrame(()=>{
+      if(wheel!==gesture||!turning||turning.goal!==null)return;
+      turning.frame=0;paintTurn(Math.min(.58,gesture.total/150));
+    });
+  }
+},{passive:false});
 byId('marginNote').onclick=()=>{
  const box=byId('noteSheets');box.replaceChildren();
  for(const n of activePages()){
@@ -507,7 +673,29 @@ byId('zoom').addEventListener('close',()=>{
     if(endpoint!==shifted){shifted=endpoint;draw();byId('book').querySelector('.magnify').focus({preventScroll:true})}
   }
 });
-addEventListener('keydown',e=>{if(byId('notesDialog').open||byId('statsDialog').open||byId('studioPicker').open||byId('zoom').open||byId('flip').open||byId('foldDialog').open||e.altKey||e.metaKey||e.ctrlKey)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}});
+addEventListener('keydown',e=>{if(byId('signatureDialog').open||byId('notesDialog').open||byId('statsDialog').open||byId('studioPicker').open||byId('zoom').open||byId('flip').open||byId('foldDialog').open||e.altKey||e.metaKey||e.ctrlKey)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}});
 let wide=matchMedia('(min-width:780px) and (min-aspect-ratio:1/1)').matches;
 addEventListener('resize',()=>{clearTurn();pointer=null;const now=matchMedia('(min-width:780px) and (min-aspect-ratio:1/1)').matches;if(wide!==now&&mode===null){wide=now;draw()}else{wide=now;fit()}});restorePage();
+const signatureDialog=byId('signatureDialog');
+const signatureButtons=[...signatureDialog.querySelectorAll('.signaturePair button')];
+function showSignature(){
+  if(signatureDialog.open)return;
+  const sources=[album.signingLeaf,art(1)];
+  signatureButtons.forEach((button,i)=>{button.firstElementChild.src=sources[i]});
+  signatureDialog.showModal();
+}
+signatureButtons.forEach((button,i)=>{
+  button.onclick=()=>showDetail(i?album.pages[0]:album.signingLeaf,button.firstElementChild.alt,null,null);
+});
+byId('signatureOpen').onclick=showSignature;
+byId('signatureClose').onclick=()=>signatureDialog.close();
+signatureDialog.addEventListener('close',()=>{
+  if(location.hash==='#signature')history.replaceState(null,'','#p'+folio);
+});
+if(location.hash==='#signature')showSignature();
+addEventListener('hashchange',()=>{
+  if(location.hash==='#signature')showSignature();
+  else if(signatureDialog.open)signatureDialog.close();
+});
+
 </script></body></html>
